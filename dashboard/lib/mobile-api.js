@@ -14,6 +14,8 @@ import {
 import { formatCustomerPhone, handoffKey, normalizeCustomerPhone } from "../app/lib/actions/formatters";
 
 const ALLOWED_ORDER_STATUS = new Set(["PENDING", "PAID", "PREPARED", "DELIVERED", "CANCELLED"]);
+const MOBILE_ORDER_SELECT =
+  "id,order_ref,customer_name,customer_phone,status,total_amount,delivery_fee,delivery_zone,created_at,payment_method,payment_provider,payment_status,deposit_amount,payment_amount_received,payment_confirmed_at,items";
 const DEFAULT_HANDOFF_MINUTES = 24 * 60;
 
 class MobileApiError extends Error {
@@ -188,7 +190,7 @@ export async function getMobileOverview(request) {
       .limit(50),
     supabaseAdmin
       .from("orders")
-      .select("id,order_ref,customer_name,customer_phone,status,total_amount,delivery_fee,delivery_zone,created_at")
+      .select(MOBILE_ORDER_SELECT)
       .eq("seller_id", seller.id)
       .order("created_at", { ascending: false })
       .limit(50),
@@ -319,7 +321,7 @@ export async function getMobileConversations(request) {
   const handoffsPromise = getActiveSellerHandoffs(seller);
   const ordersPromise = supabaseAdmin
     .from("orders")
-    .select("id,order_ref,customer_name,customer_phone,status,total_amount,delivery_fee,delivery_zone,created_at")
+    .select(MOBILE_ORDER_SELECT)
     .eq("seller_id", seller.id)
     .order("created_at", { ascending: false })
     .limit(50)
@@ -535,7 +537,7 @@ export async function updateMobileOrderStatus(request, orderId) {
     .update({ status })
     .eq("id", orderId)
     .eq("seller_id", seller.id)
-    .select("id,order_ref,customer_name,customer_phone,status,total_amount,delivery_fee,delivery_zone,created_at")
+    .select(MOBILE_ORDER_SELECT)
     .single();
 
   if (error) throw new Error(error.message);
